@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101916">
+  <title>voice khata</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101916;
+      --panel: #18231f;
+      --panel-2: #202d27;
+      --line: #34443b;
+      --text: #f5f6ed;
+      --muted: #a5b2a7;
+      --green: #b7f36b;
+      --green-dark: #253c20;
+      --orange: #ffc46d;
+      --red: #ff8585;
+      --shadow: 0 18px 55px #0005;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--text); background: radial-gradient(ellipse at 85% 0, #294132 0, transparent 36%), var(--bg); }
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    .shell { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 26px 0 150px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 22px; margin-bottom: 30px; }
+    .brand { display: flex; gap: 13px; align-items: center; min-width: max-content; }
+    .brand-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 15px; color: #142012; background: var(--green); font-size: 21px; font-weight: 900; box-shadow: 0 0 35px #b7f36b33; }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -.04em; }
+    .brand p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .mode-badge { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; color: #dce9dd; font-size: 11px; white-space: nowrap; }
+    .mode-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .noise-toggle { display: inline-flex; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .noise-toggle input { accent-color: var(--orange); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(290px, .8fr); gap: 20px; align-items: start; }
+    .main-column, .side-column { display: grid; gap: 18px; }
+    .panel { border: 1px solid var(--line); border-radius: 21px; background: linear-gradient(145deg, #1b2822, #17211d); box-shadow: var(--shadow); }
+    .hero { padding: 25px; overflow: hidden; position: relative; }
+    .hero:after { content: ""; position: absolute; width: 250px; height: 250px; border-radius: 50%; right: -120px; top: -155px; background: #b7f36b0d; pointer-events: none; }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    h2 { margin: 8px 0; font-size: clamp(22px, 3vw, 30px); letter-spacing: -.045em; }
+    .hero-copy { max-width: 430px; margin: 0; color: var(--muted); line-height: 1.55; font-size: 13px; }
+    .credit-total { text-align: right; flex: 0 0 auto; }
+    .credit-total span { color: var(--muted); font-size: 11px; }
+    .credit-total strong { display: block; margin-top: 5px; color: var(--green); font-size: 29px; letter-spacing: -.04em; }
+    .languages { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 21px; }
+    .language { padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: #111a16; font-size: 12px; transition: .16s ease; }
+    .language[aria-pressed="true"] { border-color: #b7f36b77; color: var(--green); background: var(--green-dark); }
+    .interaction { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 21px; }
+    .command-input { width: 100%; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); outline: 0; border-radius: 13px; color: var(--text); background: #101814; font-size: 13px; }
+    .command-input:focus { border-color: #b7f36b88; box-shadow: 0 0 0 3px #b7f36b14; }
+    .send-button, .reset-button { padding: 0 17px; border: 0; border-radius: 13px; color: #172013; background: var(--green); font-size: 12px; font-weight: 800; }
+    .transcript-box { display: grid; gap: 9px; margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: #111a16; }
+    .transcript-label { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; }
+    .transcript-text { min-height: 20px; color: #e7ede5; font-size: 13px; line-height: 1.45; }
+    .assistant-reply { display: flex; align-items: flex-start; gap: 10px; padding: 13px 15px; border: 1px solid #b7f36b27; border-radius: 14px; color: #d9ecd0; background: #b7f36b0b; font-size: 13px; line-height: 1.45; }
+    .reply-icon { color: var(--green); }
+    .presets-panel { padding: 20px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+    .section-head h3 { margin: 0; font-size: 14px; }
+    .section-head span { color: var(--muted); font-size: 11px; }
+    .preset-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .preset { min-height: 58px; padding: 11px 13px; text-align: left; border: 1px solid var(--line); border-radius: 12px; color: #e7ede5; background: #141d19; font-size: 11px; line-height: 1.5; transition: border-color .15s ease, transform .15s ease; }
+    .preset:hover { transform: translateY(-1px); border-color: #b7f36b70; }
+    .preset-icon { margin-right: 6px; color: var(--green); }
+    .customer-panel, .transactions-panel { padding: 20px; }
+    .customer-list, .transaction-list { display: grid; gap: 8px; }
+    .customer-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid #ffffff0c; border-radius: 13px; background: #111a16; }
+    .customer-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 auto; border-radius: 11px; color: var(--green); background: #b7f36b16; font-size: 12px; font-weight: 800; }
+    .customer-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 700; }
+    .customer-meta { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .balance { flex: 0 0 auto; color: #f0f3e9; font-size: 12px; font-weight: 750; }
+    .balance.zero { color: var(--muted); }
+    .transaction { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid #ffffff0b; }
+    .transaction:last-child { border: 0; }
+    .transaction-icon { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 10px; color: var(--green); background: #b7f36b14; font-size: 13px; }
+    .transaction-icon.payment { color: #84d8ff; background: #84d8ff14; }
+    .transaction-icon.reminder_demo { color: var(--orange); background: #ffc46d14; }
+    .transaction-title { font-size: 11px; font-weight: 700; }
+    .transaction-sub { overflow: hidden; max-width: 220px; margin-top: 3px; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
+    .transaction-amount { font-size: 11px; font-weight: 750; }
+    .empty-state { padding: 20px 8px; color: var(--muted); text-align: center; font-size: 12px; }
+    .reset-row { display: flex; justify-content: flex-end; margin-top: 4px; }
+    .reset-button { padding: 9px 12px; color: var(--muted); border: 1px solid var(--line); background: transparent; font-size: 10px; }
+    .mic-dock { position: fixed; z-index: 5; left: 50%; bottom: 19px; display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100% - 28px); padding: 9px 16px 9px 9px; border: 1px solid #4b5d4e; border-radius: 999px; background: #18231feF; box-shadow: 0 12px 55px #0009; transform: translateX(-50%); backdrop-filter: blur(18px); }
+    .mic-button { display: grid; place-items: center; width: 52px; height: 52px; border: 0; border-radius: 50%; color: #182415; background: var(--green); box-shadow: 0 0 0 5px #b7f36b1a, 0 0 32px #b7f36b45; transition: .18s ease; }
+    .mic-button svg { width: 21px; height: 21px; }
+    .mic-button:hover { transform: scale(1.05); }
+    .mic-button.listening { color: white; background: #ef6262; box-shadow: 0 0 0 8px #ef626224; animation: pulse 1.1s infinite; }
+    .mic-copy { min-width: 155px; }
+    .mic-copy strong { display: block; font-size: 12px; }
+    .mic-copy span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .toast { position: fixed; z-index: 8; left: 50%; bottom: 95px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 11px; color: var(--text); background: var(--panel-2); font-size: 12px; opacity: 0; pointer-events: none; transform: translate(-50%, 8px); transition: .2s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    footer { margin-top: 22px; color: #819087; text-align: center; font-size: 10px; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 13px #ef62620a; } }
+    @media (max-width: 830px) { .layout { grid-template-columns: 1fr; } .side-column { grid-template-columns: repeat(2, minmax(0, 1fr)); } .transactions-panel { grid-column: 1 / -1; } }
+    @media (max-width: 600px) { .shell { width: min(100% - 22px, 520px); padding-top: 18px; } header { align-items: flex-start; flex-direction: column; gap: 14px; margin-bottom: 18px; } .header-actions { width: 100%; justify-content: space-between; } .mode-badge { font-size: 9px; } .hero { padding: 19px; } .hero-top { flex-direction: column; } .credit-total { text-align: left; } .credit-total strong { font-size: 25px; } .interaction { grid-template-columns: 1fr; } .send-button { min-height: 42px; } .preset-list { grid-template-columns: 1fr; } .side-column { grid-template-columns: 1fr; } .transactions-panel { grid-column: auto; } .panel { border-radius: 17px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">V</div>
+        <div><h1>VaniLedger</h1><p>Your shop's voice-first khata</p></div>
+      </div>
+      <div class="header-actions">
+        <div class="mode-badge" id="modeBadge"><i class="mode-dot"></i><span>Offline Multilingual Parser (Zero-Key Mode)</span></div>
+        <label class="noise-toggle"><input id="noiseToggle" type="checkbox"> 🔊 Simulate Shop Noise</label>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="main-column" aria-label="Voice ledger controls">
+        <article class="panel hero">
+          <div class="hero-top">
+            <div>
+              <div class="eyebrow">Khata, without the pen</div>
+              <h2>Speak it. It's on the ledger.</h2>
+              <p class="hero-copy">Log udhaar and payments while your hands are busy. Choose your language, tap the mic, and say it naturally.</p>
+            </div>
+            <div class="credit-total"><span>Total pending credit</span><strong id="totalPending">₹0</strong></div>
+          </div>
+
+          <nav class="languages" aria-label="Recognition language">
+            <button class="language" data-lang="en-IN" aria-pressed="true">🇮🇳 English</button>
+            <button class="language" data-lang="te-IN" aria-pressed="false">తెలుగు</button>
+            <button class="language" data-lang="hi-IN" aria-pressed="false">हिंदी</button>
+            <button class="language" data-lang="ta-IN" aria-pressed="false">தமிழ்</button>
+          </nav>
+
+          <form class="interaction" id="commandForm">
+            <input class="command-input" id="commandInput" autocomplete="off" placeholder="Type a phrase or try a voice preset…" aria-label="Voice simulator text input">
+            <button class="send-button" type="submit">Run phrase →</button>
+          </form>
+
+          <div class="transcript-box" aria-live="polite">
+            <div class="transcript-label"><span>Live voice transcript</span><span id="inputMode">Simulator ready</span></div>
+            <div class="transcript-text" id="transcriptText">Tap the microphone or choose a sample phrase below.</div>
+          </div>
+          <div class="assistant-reply" aria-live="polite"><span class="reply-icon">✦</span><span id="assistantReply">Namaste! Your khata is ready. How can I help?</span></div>
+        </article>
+
+        <article class="panel presets-panel">
+          <div class="section-head"><h3>Try a voice command</h3><span>One tap runs the full flow</span></div>
+          <div class="preset-list" id="presetList"></div>
+        </article>
+      </section>
+
+      <aside class="side-column" aria-label="Ledger activity">
+        <article class="panel customer-panel">
+          <div class="section-head"><h3>Customer khata</h3><span id="customerCount">0 customers</span></div>
+          <div class="customer-list" id="customerList"></div>
+          <div class="reset-row"><button class="reset-button" id="resetButton" type="button">↻ Reset demo ledger</button></div>
+        </article>
+        <article class="panel transactions-panel">
+          <div class="section-head"><h3>Recent voice transactions</h3><span>Live</span></div>
+          <div class="transaction-list" id="transactionList"></div>
+        </article>
+      </aside>
+    </div>
+    <footer>Prototype ledger • Reminder actions are simulated • Your demo data stays in this app</footer>
+  </main>
+
+  <div class="mic-dock">
+    <button class="mic-button" id="micButton" type="button" aria-label="Start voice command" title="Start voice command">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"></path></svg>
+    </button>
+    <div class="mic-copy"><strong id="micTitle">Tap to speak</strong><span id="micHint">Listening in English (India)</span></div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (() => {
+      const LANGS = {
+        'en-IN': { name: 'English (India)', presets: [
+          ['＋', 'Add 2 kg rice and oil to Sharma ji account, 340 rupees'],
+          ['↙', 'Verma uncle paid 500 rupees'],
+          ['◎', 'Who owes more than 500 rupees?'],
+          ['↶', 'Undo last entry'],
+          ['✉', 'Send WhatsApp reminders'],
+          ['＋', 'Add new customer Meena with ₹200']
+        ] },
+        'te-IN': { name: 'తెలుగు', presets: [
+          ['＋', 'Ramesh garu account lo 2 kilo biyyam 340 rupees rayi'],
+          ['↙', 'Verma uncle 500 rupees icharu'],
+          ['◎', '500 kante ekkuva evariki baaki undi?'],
+          ['↶', 'Tappu ayindi, 430 rayi'],
+          ['✉', 'Haan WhatsApp reminder pampu'],
+          ['＋', 'కొత్త కస్టమర్ పేరు రాము ₹500']
+        ] },
+        'hi-IN': { name: 'हिंदी', presets: [
+          ['＋', 'Sharma ji ke khate mein 2 kilo chawal likh do, 340 rupaye'],
+          ['↙', 'Verma uncle ne 500 rupaye diye'],
+          ['◎', '500 rupaye se zyada kiske baaki hain?'],
+          ['↶', 'Galti hui, aakhri entry undo karo'],
+          ['✉', 'WhatsApp reminder bhej do']
+        ] },
+        'ta-IN': { name: 'தமிழ்', presets: [
+          ['＋', 'Anitha akka account la 2 kilo arisi 300 rupees ezhuthu'],
+          ['↙', 'Verma uncle 500 rupees paid'],
+          ['◎', 'Yaarukku 500 rupees mela baaki irukku?'],
+          ['↶', 'Thappu, last entry undo'],
+          ['✉', 'WhatsApp reminder anuppu']
+        ] }
+      };
+
+      const state = { lang: 'en-IN', listening: false, recognition: null, customers: [], transactions: [], totalPending: 0, toastTimer: null };
+      const $ = selector => document.querySelector(selector);
+      const els = {
+        commandInput: $('#commandInput'), commandForm: $('#commandForm'), transcript: $('#transcriptText'),
+        inputMode: $('#inputMode'), reply: $('#assistantReply'), total: $('#totalPending'),
+        customerList: $('#customerList'), customerCount: $('#customerCount'), transactionList: $('#transactionList'),
+        presets: $('#presetList'), noise: $('#noiseToggle'), mic: $('#micButton'), micTitle: $('#micTitle'),
+        micHint: $('#micHint'), toast: $('#toast'), reset: $('#resetButton')
+      };
+
+      function formatMoney(value) {
+        return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(value) || 0);
+      }
+
+      function escapeHtml(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+      }
+
+      function showToast(message) {
+        els.toast.textContent = message;
+        els.toast.classList.add('show');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2400);
+      }
+
+      function setReply(message) {
+        els.reply.textContent = message;
+      }
+
+      function renderCustomers(customers) {
+        state.customers = Array.isArray(customers) ? customers : [];
+        els.customerCount.textContent = `${state.customers.length} customer${state.customers.length === 1 ? '' : 's'}`;
+        els.customerList.innerHTML = state.customers.map(customer => {
+          const balance = Number(customer.balance) || 0;
+          const initials = customer.name.split(/\s+/).map(word => word[0]).slice(0, 2).join('').toUpperCase();
+          return `<div class="customer-card"><div class="customer-info"><div class="avatar">${escapeHtml(initials)}</div><div><div class="customer-name">${escapeHtml(customer.name)}</div><div class="customer-meta">${balance ? 'Credit pending' : 'All settled'}</div></div></div><div class="balance ${balance ? '' : 'zero'}">${formatMoney(balance)}</div></div>`;
+        }).join('');
+      }
+
+      function transactionLabel(transaction) {
+        if (transaction.type === 'credit') return { icon: '+', title: `Credit added · ${transaction.customerName}`, amount: `+${formatMoney(transaction.amount)}` };
+        if (transaction.type === 'payment') return { icon: '↓', title: `Payment received · ${transaction.customerName}`, amount: `−${formatMoney(transaction.amount)}` };
+        return { icon: '✉', title: 'Reminder demo', amount: 'Ready' };
+      }
+
+      function renderTransactions(transactions) {
+        state.transactions = Array.isArray(transactions) ? transactions : [];
+        if (!state.transactions.length) {
+          els.transactionList.innerHTML = '<div class="empty-state">Your voice entries will show up here.</div>';
+          return;
+        }
+        els.transactionList.innerHTML = state.transactions.slice(0, 8).map(transaction => {
+          const label = transactionLabel(transaction);
+          const ago = new Date(transaction.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          return `<div class="transaction"><div class="transaction-icon ${escapeHtml(transaction.type)}">${label.icon}</div><div><div class="transaction-title">${escapeHtml(label.title)}</div><div class="transaction-sub">${escapeHtml(transaction.transcript || transaction.note || ago)}</div></div><div class="transaction-amount">${escapeHtml(label.amount)}</div></div>`;
+        }).join('');
+      }
+
+      function updateLedger(data) {
+        if (data.customers) renderCustomers(data.customers);
+        if (data.transactions) renderTransactions(data.transactions);
+        const total = data.totalPending == null
+          ? state.customers.reduce((sum, customer) => sum + (Number(customer.balance) || 0), 0)
+          : data.totalPending;
+        state.totalPending = total;
+        els.total.textContent = formatMoney(total);
+      }
+
+      async function loadLedger() {
+        const [statusResponse, ledgerResponse] = await Promise.all([fetch('/api/status'), fetch('/api/ledger')]);
+        if (!statusResponse.ok || !ledgerResponse.ok) throw new Error('Unable to load the ledger');
+        const status = await statusResponse.json();
+        const ledger = await ledgerResponse.json();
+        updateLedger({ ...ledger, totalPending: status.totalPending });
+      }
+
+      function speak(message) {
+        if (!('speechSynthesis' in window) || !message) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(message);
+        utterance.lang = state.lang;
+        utterance.rate = 0.96;
+        window.speechSynthesis.speak(utterance);
+      }
+
+      function playTone(isSuccess) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        try {
+          const context = new AudioContextClass();
+          const now = context.currentTime;
+          const tones = isSuccess ? [660, 880] : [280, 220];
+          tones.forEach((frequency, index) => {
+            const oscillator = context.createOscillator();
+            const gain = context.createGain();
+            oscillator.type = isSuccess ? 'sine' : 'triangle';
+            oscillator.frequency.value = frequency;
+            gain.gain.setValueAtTime(0.0001, now + index * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.08, now + index * 0.12 + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.12 + 0.17);
+            oscillator.connect(gain);
+            gain.connect(context.destination);
+            oscillator.start(now + index * 0.12);
+            oscillator.stop(now + index * 0.12 + 0.18);
+          });
+          setTimeout(() => context.close(), 650);
+        } catch (error) {
+          console.debug('Audio feedback unavailable', error);
+        }
+      }
+
+      function updateResponse(data, transcript) {
+        els.transcript.textContent = transcript || '—';
+        setReply(data.speechResponse || 'I could not process that. Please try again.');
+        const success = data.status === 'OK';
+        playTone(success);
+        speak(data.speechResponse);
+        if (data.status === 'LOW_CONFIDENCE') showToast('No changes made — please repeat the amount.');
+        else if (data.status === 'AMBIGUOUS_NAME') showToast('Please choose which customer you meant.');
+        else if (data.status === 'NEEDS_CLARIFICATION') showToast('Try saying a customer name and amount.');
+      }
+
+      async function submitCommand(transcript, source = 'simulator') {
+        const phrase = String(transcript || '').trim();
+        if (!phrase) { showToast('Say or type a phrase first.'); return; }
+        els.transcript.textContent = phrase;
+        els.inputMode.textContent = source === 'microphone' ? 'Live microphone' : 'Voice simulator';
+        try {
+          const response = await fetch('/api/voice-command', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ transcript: phrase, lang: state.lang, confidence: 1, simulatedNoise: els.noise.checked })
+          });
+          if (!response.ok) throw new Error('Command request failed');
+          const data = await response.json();
+          updateLedger(data);
+          updateResponse(data, phrase);
+          els.commandInput.value = '';
+        } catch (error) {
+          console.error(error);
+          setReply('The local ledger service could not be reached. Please retry.');
+          showToast('Connection problem — is the app server running?');
+        }
+      }
+
+      function drawPresets() {
+        const phrases = LANGS[state.lang].presets;
+        els.presets.innerHTML = phrases.map(([icon, phrase]) => `<button class="preset" type="button" data-phrase="${escapeHtml(phrase)}"><span class="preset-icon">${icon}</span>${escapeHtml(phrase)}</button>`).join('');
+      }
+
+      function setLanguage(lang) {
+        if (!LANGS[lang]) return;
+        state.lang = lang;
+        document.documentElement.lang = lang.split('-')[0];
+        document.querySelectorAll('.language').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === lang)));
+        els.micHint.textContent = `Listening in ${LANGS[lang].name}`;
+        drawPresets();
+        if (state.recognition) state.recognition.lang = lang;
+        showToast(`Voice language: ${LANGS[lang].name}`);
+      }
+
+      function setListening(isListening) {
+        state.listening = isListening;
+        els.mic.classList.toggle('listening', isListening);
+        els.micTitle.textContent = isListening ? 'Listening… tap to stop' : 'Tap to speak';
+      }
+
+      function createRecognition() {
+        const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!Recognition) return null;
+        const recognition = new Recognition();
+        recognition.lang = state.lang;
+        recognition.interimResults = true;
+        recognition.continuous = false;
+        recognition.maxAlternatives = 1;
+        recognition.onstart = () => { setListening(true); els.inputMode.textContent = 'Listening live…'; };
+        recognition.onresult = event => {
+          let interim = '';
+          let finalText = '';
+          for (let index = event.resultIndex; index < event.results.length; index += 1) {
+            const result = event.results[index];
+            if (result.isFinal) finalText += result[0].transcript;
+            else interim += result[0].transcript;
+          }
+          if (interim) els.transcript.textContent = interim;
+          if (finalText.trim()) submitCommand(finalText.trim(), 'microphone');
+        };
+        recognition.onerror = event => {
+          setListening(false);
+          els.inputMode.textContent = 'Microphone unavailable';
+          const message = event.error === 'not-allowed' ? 'Allow microphone access in your browser to speak.' : 'Mic recognition unavailable — try a preset or type a phrase.';
+          showToast(message);
+        };
+        recognition.onend = () => setListening(false);
+        return recognition;
+      }
+
+      function toggleMicrophone() {
+        if (!state.recognition) {
+          showToast('Use Chrome or Edge for live mic; presets and text work here.');
+          return;
+        }
+        if (state.listening) { state.recognition.stop(); return; }
+        state.recognition.lang = state.lang;
+        try { state.recognition.start(); }
+        catch (error) { showToast('The microphone is busy. Please try again.'); }
+      }
+
+      els.commandForm.addEventListener('submit', event => {
+        event.preventDefault();
+        submitCommand(els.commandInput.value);
+      });
+
+      els.presets.addEventListener('click', event => {
+        const button = event.target.closest('[data-phrase]');
+        if (button) submitCommand(button.dataset.phrase, 'preset');
+      });
+
+      document.querySelectorAll('.language').forEach(button => button.addEventListener('click', () => setLanguage(button.dataset.lang)));
+      els.mic.addEventListener('click', toggleMicrophone);
+      els.noise.addEventListener('change', () => showToast(els.noise.checked ? 'Noise simulation on — no balances will change.' : 'Noise simulation off.'));
+      els.reset.addEventListener('click', async () => {
+        els.reset.disabled = true;
+        try {
+          const response = await fetch('/api/reset', { method: 'POST' });
+          if (!response.ok) throw new Error('Reset failed');
+          const data = await response.json();
+          updateLedger(data);
+          els.transcript.textContent = 'Demo ledger restored.';
+          setReply('Your sample khata is reset and ready for the next entry.');
+          showToast('Demo ledger reset.');
+        } catch (error) { showToast('Could not reset the ledger.'); }
+        finally { els.reset.disabled = false; }
+      });
+
+      state.recognition = createRecognition();
+      drawPresets();
+      loadLedger().catch(error => {
+        console.error(error);
+        setReply('Could not connect to the local ledger. Refresh after the server starts.');
+      });
+    })();
+  </script>
+</body>
+</html>
