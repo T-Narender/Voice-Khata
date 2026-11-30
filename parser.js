@@ -32,14 +32,14 @@ const HONORIFICS = ['garu', 'ji', 'uncle', 'aunty', 'anna', 'akka', 'bhai', 'sah
 const INTENT_WORDS = {
   add: ['add', 'credit', 'udhaar', 'udhar', 'appu', 'rayi', 'likh', 'likho', 'ezhuthu', 'write', 'రాయి', 'రాయ్', 'రాసుకో', 'వ్రాయి', 'జమచేయి'],
   payment: ['paid', 'pay', 'received', 'cleared', 'settled', 'jama', 'icharu', 'iccharu', 'ichanu', 'diye', 'diya', 'kattaru', 'wapas', 'చెల్లించాడు', 'చెల్లించింది', 'ఇచ్చారు', 'ఇచ్చాడు'],
-  query: ['owe', 'owes', 'pending', 'balance', 'baaki', 'baki', 'evaru', 'kiske', 'yaar', 'kitna', 'entha'],
+  query: ['who', 'money', 'less', 'under', 'below', 'owe', 'owes', 'own', 'owns', 'owed', 'owing', 'due', 'debtor', 'debtors', 'pending', 'balance', 'baaki', 'baki', 'evaru', 'kiske', 'yaar', 'kitna', 'entha', 'బాకీ', 'ఎంత'],
   correction: ['undo', 'mistake', 'galat', 'tappu', 'thappu', 'change', 'correct', 'instead'],
   reminders: ['whatsapp', 'reminder', 'reminders', 'send', 'bhej', 'pampu', 'annalu', 'annuppu', 'anuppu']
 };
 
 const SPEECH = {
   'en-IN': {
-    low: 'I could not hear the amount clearly. Please repeat it.',
+    low: 'The command was unclear. Please repeat it.',
     ambiguous: n => `I found more than one matching customer: ${n}. Which one did you mean?`,
     added: (name, amount, balance) => `Added ₹${amount} to ${name}'s account. New balance ₹${balance}.`,
     paid: (name, amount, balance) => `Recorded ₹${amount} from ${name}. Remaining balance ₹${balance}.`,
@@ -56,7 +56,7 @@ const SPEECH = {
     unknown: 'I could not identify the action. Say add credit, record a payment, add a customer, or ask for a balance.'
   },
   'te-IN': {
-    low: 'Amount స్పష్టంగా వినిపించలేదు. దయచేసి మళ్లీ చెప్పండి.',
+    low: 'మాట స్పష్టంగా వినిపించలేదు. దయచేసి మళ్లీ చెప్పండి.',
     ambiguous: n => `${n} పేర్లలో ఏది కావాలో చెప్పండి.`,
     added: (name, amount, balance) => `${name} ఖాతాలో ₹${amount} జమ చేశాను. కొత్త బాకీ ₹${balance}.`,
     paid: (name, amount, balance) => `${name} నుంచి ₹${amount} అందింది. మిగిలిన బాకీ ₹${balance}.`,
@@ -70,7 +70,7 @@ const SPEECH = {
     customerExists: name => `${name} పేరు ఇప్పటికే ఖాతాలో ఉంది.`, customerName: 'కొత్త కస్టమర్ పేరు మళ్లీ చెప్పండి.', unknown: 'ఏ పని చేయాలో అర్థం కాలేదు. బాకీ జోడించండి, చెల్లింపు నమోదు చేయండి, కొత్త కస్టమర్‌ను జోడించండి లేదా బాకీ అడగండి.'
   },
   'hi-IN': {
-    low: 'रकम साफ़ सुनाई नहीं दी। कृपया फिर से बताएं।',
+    low: 'बात साफ़ सुनाई नहीं दी। कृपया फिर से बताएं।',
     ambiguous: n => `एक से ज़्यादा ग्राहक मिले: ${n}। कृपया सही नाम बताएं।`,
     added: (name, amount, balance) => `${name} के खाते में ₹${amount} जोड़ दिए। नया बाकी ₹${balance}।`,
     paid: (name, amount, balance) => `${name} से ₹${amount} मिले। बाकी ₹${balance}।`,
@@ -84,7 +84,7 @@ const SPEECH = {
     customerExists: name => `${name} पहले से ग्राहक खाते में हैं।`, customerName: 'नए ग्राहक का नाम फिर से बताएं।', unknown: 'काम समझ नहीं आया। उधार जोड़ें, भुगतान दर्ज करें, नया ग्राहक जोड़ें या बाकी पूछें।'
   },
   'ta-IN': {
-    low: 'தொகை தெளிவாக கேட்கவில்லை. மீண்டும் சொல்லுங்கள்.',
+    low: 'பேச்சு தெளிவாகக் கேட்கவில்லை. மீண்டும் சொல்லுங்கள்.',
     ambiguous: n => `ஒன்றுக்கு மேற்பட்ட வாடிக்கையாளர்கள்: ${n}. சரியான பெயரைச் சொல்லுங்கள்.`,
     added: (name, amount, balance) => `${name} கணக்கில் ₹${amount} சேர்த்தேன். புதிய நிலுவை ₹${balance}.`,
     paid: (name, amount, balance) => `${name} ₹${amount} செலுத்தினார். மீதம் ₹${balance}.`,
@@ -110,7 +110,10 @@ function normalizeText(value) {
 function canonicalName(value) {
   const normalized = normalizeText(value).replace(/\b(garu|ji|uncle|aunty|anna|akka|bhai|sahab|sir|madam)\b/g, '')
     .replace(/(?:గారు|జీ)$/u, '').trim();
-  const commonNativeNames = { 'रामू': 'ramu', 'रमू': 'ramu', 'రాము': 'ramu', 'రమేష్': 'ramesh' };
+  const commonNativeNames = {
+    'रामू': 'ramu', 'रमू': 'ramu', 'రాము': 'ramu', 'రమేష్': 'ramesh',
+    'రాజు': 'raju', 'రాజు భాయ్': 'raju', 'అనిత': 'anitha'
+  };
   return commonNativeNames[normalized] || normalized;
 }
 
@@ -213,6 +216,7 @@ function inferIntent(text) {
   const words = normalizeText(text).split(' ').map(word => word.replace(/[.,;!?]+$/g, ''));
   const has = list => list.some(word => words.includes(word));
   if (/(?:new customer|add (?:a )?customer|create (?:a )?customer|కొత్త.*(?:కస్టమర్|ఖాతా|పేరు)|కొత్త కస్టమర్|नया.*(?:कस्टमर|ग्राहक|खाता)|नई.*(?:कस्टमर|ग्राहक|खाता))/u.test(text)) return 'CREATE_CUSTOMER';
+  if (/(?:what is|how much is|what's|whats) the amount to be paid by|amount payable by|amount owed by|amount due from/u.test(text)) return 'QUERY_BALANCE';
   if (has(['delete', 'remove', 'erase']) && has(['record', 'entry', 'transaction'])) return 'DELETE_RECORD';
   if (has(INTENT_WORDS.correction)) return 'CORRECT_LAST';
   if (has(INTENT_WORDS.reminders)) return 'SEND_REMINDERS';
@@ -286,12 +290,16 @@ function parseVoiceCommand(transcript, customers = [], options = {}) {
   const speech = SPEECH[lang];
   const confidence = options.confidence == null ? 1 : Number(options.confidence);
   const base = { intent: 'UNKNOWN', status: 'OK', speechResponse: '', customer: null, amount: null, items: [], candidates: [] };
-  if (options.simulatedNoise === true || confidence < 0.6) {
-    return { ...base, status: 'LOW_CONFIDENCE', speechResponse: speech.low };
-  }
   const text = normalizeText(transcript);
   if (!text) return { ...base, status: 'NEEDS_CLARIFICATION', speechResponse: speech.unknown };
   let intent = inferIntent(text);
+  // Simulated shop noise should protect ledger-changing commands, while still
+  // allowing read-only balance questions to work. Real low ASR confidence is
+  // honored for every intent because even a read-only query could name the
+  // wrong customer.
+  if (confidence < 0.6 || (options.simulatedNoise === true && (intent !== 'QUERY_BALANCE' && intent !== 'SEND_REMINDERS'))) {
+    return { ...base, status: 'LOW_CONFIDENCE', speechResponse: speech.low };
+  }
   const items = extractItemNames(text);
   const amounts = extractAmounts(text);
   // In a correction such as “430 instead of 340”, the new value comes first.
@@ -332,8 +340,11 @@ function parseVoiceCommand(transcript, customers = [], options = {}) {
       }
       if (!questionLeads.has(firstWord)) return { ...base, intent, status: 'CUSTOMER_NOT_FOUND', customer: spokenName, speechResponse: speech.customerNotFound(spokenName) };
     }
-    const threshold = text.match(/(?:more than|over|above|kante ekkuva|se zyada)\s+(\d+)/);
-    const filtered = threshold ? rows.filter(c => c.balance > Number(threshold[1])) : rows;
+    const threshold = text.match(/(more than|over|above|less than|under|below|kante ekkuva|se zyada)\s+(?:(?:inr|rs|rupees?)\s*)?(\d+)/);
+    const isLowerBalance = threshold && /^(less than|under|below)$/i.test(threshold[1]);
+    const filtered = threshold
+      ? rows.filter(c => isLowerBalance ? c.balance < Number(threshold[2]) : c.balance > Number(threshold[2]))
+      : rows;
     if (/(?:\btotal\b|\bsum\b|\bcombined\b|\baltogether\b|మొత్తం|कुल|மொத்த)/u.test(text)) {
       const total = filtered.reduce((sum, customer) => sum + customer.balance, 0);
       return { ...base, intent, totalPending: total, customers: [], speechResponse: speech.totalBalance(total) };
